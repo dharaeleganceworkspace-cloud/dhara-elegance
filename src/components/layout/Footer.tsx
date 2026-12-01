@@ -29,6 +29,11 @@ export function Footer({ settings }: { settings: SiteSettings | null }) {
       <div className="border-t border-cream/10">
         <div className="container-lux flex flex-col items-center justify-between gap-2 py-6 text-xs text-cream/40 sm:flex-row">
           <span>© {new Date().getFullYear()} Dhara Elegance. All rights reserved.</span>
+          <nav aria-label="Policies" className="flex flex-wrap justify-center gap-x-5 gap-y-1">
+            {[["Shipping", "/shipping"], ["Returns", "/returns"], ["Privacy", "/privacy"], ["Terms", "/terms"]].map(([label, href]) => (
+              <Link key={href} href={href} className="hover:text-gold">{label}</Link>
+            ))}
+          </nav>
           <span className="tracking-[0.3em] uppercase">Shine Every Day</span>
         </div>
       </div>
