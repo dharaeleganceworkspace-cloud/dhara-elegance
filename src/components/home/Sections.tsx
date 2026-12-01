@@ -11,7 +11,7 @@ export const USPS = [
   { title: "Sweat-Proof", text: "Gym, commute, summer days. Still shining." },
   { title: "Skin-Friendly", text: "Gentle on skin, designed for all-day comfort." },
   { title: "Everyday Wear", text: "Made to live with you from morning to night." },
-  { title: "Premium Look", text: "Fine-jewellery finish without the fuss." },
+  { title: "Premium Look", text: "Demi-fine jewellery finish without the fuss." },
 ];
 
 export function SectionHeading({ eyebrow, title, href, linkLabel = "View all", light = false }: { eyebrow: string; title: React.ReactNode; href?: string; linkLabel?: string; light?: boolean }) {
@@ -55,7 +55,7 @@ export function ShopGender({ men, women }: { men: Category[]; women: Category[] 
         <Reveal>
           <p className="eyebrow">For Her</p>
           <h2 className="heading-lux mt-3 text-5xl text-navy italic sm:text-6xl">Shop Women</h2>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink/70">Delicate chains, luminous pendants and stacking rings, made to be lived in.</p>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink/70">Delicate chain pendants, luminous earrings and stacking rings, made to be lived in.</p>
           <div className="mt-8 flex flex-wrap gap-2">
             {women.map((c) => (
               <Link key={c.id} href={`/women?category=${c.slug}`} className="rounded-full border border-navy/20 px-4 py-2 text-xs tracking-wider text-navy transition hover:border-gold hover:bg-gold/10">{c.name}</Link>
