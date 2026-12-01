@@ -30,12 +30,16 @@ export async function signUp(_: ActionResult | null, fd: FormData): Promise<Acti
     .safeParse({ full_name: fd.get("full_name"), phone: fd.get("phone") || undefined, email: fd.get("email"), password: fd.get("password") });
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Please check your details." };
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: { data: { full_name: parsed.data.full_name, phone: parsed.data.phone ?? null }, emailRedirectTo: `${siteUrl()}/auth/callback?next=/account` },
   });
   if (error) return { ok: false, error: error.message };
+  // Supabase answers "success" with no identities when the email is already registered.
+  if (data.user && data.user.identities?.length === 0) {
+    return { ok: false, error: "An account with this email already exists. Please sign in, or use Forgot password." };
+  }
   return { ok: true, message: "Almost there! We've sent a verification link to your email." };
 }
 
