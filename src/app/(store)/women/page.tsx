@@ -3,7 +3,7 @@ import { Listing, parseFilters } from "@/components/product/Listing";
 import { CurtainReveal, Reveal } from "@/components/motion/Reveal";
 
 export const metadata: Metadata = {
-  title: "Women's Jewellery — Chains, Pendants, Rings, Earrings, Kadas & Bracelets",
+  title: "Women's Jewellery — Chain Pendants, Rings, Earrings, Kadas & Bracelets",
   description: "Elegant, anti-tarnish and waterproof women's jewellery made to shine every day.",
   alternates: { canonical: "/women" },
 };
