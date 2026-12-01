@@ -6,7 +6,7 @@ export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const pages: MetadataRoute.Sitemap = ["", "/women", "/men", "/search", "/about"].map((p) => ({ url: `${base}${p}`, changeFrequency: "daily", priority: p ? 0.8 : 1 }));
+  const pages: MetadataRoute.Sitemap = ["", "/women", "/men", "/search", "/about", "/shipping", "/returns", "/privacy", "/terms"].map((p) => ({ url: `${base}${p}`, changeFrequency: "daily", priority: p ? 0.8 : 1 }));
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return pages;
