@@ -142,7 +142,8 @@ export async function listProducts(f: ProductFilters) {
 
 export async function listFlagged(flag: "is_featured" | "is_new" | "is_bestseller" | "trending", limit = 8) {
   const supabase = await createClient();
-  let query = supabase.from("products").select(PRODUCT_SELECT).eq("is_active", true).eq("is_archived", false).limit(limit);
+  // Home page rails only show pieces that can actually be bought.
+  let query = supabase.from("products").select(PRODUCT_SELECT).eq("is_active", true).eq("is_archived", false).gt("stock", 0).limit(limit);
   query = flag === "trending" ? query.order("sold_count", { ascending: false }).order("updated_at", { ascending: false }) : query.eq(flag, true).order("created_at", { ascending: false });
   const { data } = await query;
   return ((data ?? []) as unknown as ProductWithRelations[]).map(normalizeProduct);
