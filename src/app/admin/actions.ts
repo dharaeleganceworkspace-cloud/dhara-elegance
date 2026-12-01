@@ -132,14 +132,20 @@ export async function saveProduct(_: ActionResult | null, fd: FormData): Promise
   }
 
   // Sync variants: update existing, insert new, deactivate removed (keeps order history intact).
-  const { data: existing } = await supabase.from("product_variants").select("id,stock").eq("product_id", productId!);
+  const { data: existing } = await supabase.from("product_variants").select("id,name,stock,is_active").eq("product_id", productId!);
   const keep = new Set(variants.filter((v) => v.id).map((v) => v.id));
   for (const old of existing ?? []) {
     if (!keep.has(old.id)) await supabase.from("product_variants").update({ is_active: false }).eq("id", old.id);
   }
+  const reused = new Set<string>();
   for (const [i, v] of variants.entries()) {
     const row = { name: v.name, sku: v.sku || null, price: v.price === "" || v.price == null ? null : v.price, stock: v.stock, is_active: v.is_active, sort_order: i };
-    const prev = existing?.find((e) => e.id === v.id);
+    let prev = existing?.find((e) => e.id === v.id);
+    if (!prev && !v.id) {
+      // A size that was removed earlier is only deactivated, so adding the same name again brings that row back.
+      prev = existing?.find((e) => !e.is_active && !reused.has(e.id) && e.name.trim().toLowerCase() === v.name.trim().toLowerCase());
+      if (prev) reused.add(prev.id);
+    }
     const { error } = prev
       ? await supabase.from("product_variants").update(row).eq("id", prev.id)
       : await supabase.from("product_variants").insert({ ...row, product_id: productId });
