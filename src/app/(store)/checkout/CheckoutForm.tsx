@@ -8,6 +8,7 @@ import { shippingFor } from "@/components/store/useProducts";
 import { WhatsAppIcon } from "@/components/icons";
 import { createClient } from "@/lib/supabase/client";
 import { formatINR } from "@/lib/format";
+import { INDIAN_STATES } from "@/lib/india";
 import type { Address } from "@/lib/types";
 
 export const LAST_ORDER_KEY = "de-last-order";
@@ -49,6 +50,7 @@ export function CheckoutForm() {
     });
   }, [userId]);
 
+  const isIndia = form.country.trim().toLowerCase() === "india";
   const discountAmount = discount && subtotal > 0 ? Math.min(discount.amount, subtotal) : 0;
   const afterDiscount = subtotal - discountAmount;
   const shipping = shippingFor(afterDiscount, settings);
@@ -110,15 +112,39 @@ export function CheckoutForm() {
       <div className="space-y-5">
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Full name" required value={form.full_name} onChange={set("full_name")} autoComplete="name" />
-          <Field label="Phone number (WhatsApp)" required type="tel" value={form.phone} onChange={set("phone")} autoComplete="tel" placeholder="+91 98765 43210" />
+          <Field label="Phone number (WhatsApp)" required type="tel" value={form.phone} onChange={set("phone")} autoComplete="tel" inputMode="tel" maxLength={20} placeholder="+91 98765 43210" />
         </div>
         <Field label="Email (optional)" type="email" value={form.email} onChange={set("email")} autoComplete="email" />
         <Field label="Address" required value={form.line1} onChange={set("line1")} autoComplete="street-address" placeholder="House no., street, area" />
         <Field label="Landmark (optional)" value={form.landmark} onChange={set("landmark")} />
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="City" required value={form.city} onChange={set("city")} autoComplete="address-level2" />
-          <Field label="State" required value={form.state} onChange={set("state")} autoComplete="address-level1" />
-          <Field label="PIN code" required value={form.pincode} onChange={set("pincode")} autoComplete="postal-code" inputMode="numeric" />
+          {isIndia ? (
+            <div>
+              <label className="label" htmlFor="state-select">State<span className="text-gold"> *</span></label>
+              <select id="state-select" required value={form.state} onChange={(e) => setForm((f) => ({ ...f, state: e.target.value }))} autoComplete="address-level1" className="input">
+                <option value="">Select your state</option>
+                {form.state && !(INDIAN_STATES as readonly string[]).includes(form.state) && <option value={form.state}>{form.state}</option>}
+                {INDIAN_STATES.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </div>
+          ) : (
+            <Field label="State" required value={form.state} onChange={set("state")} autoComplete="address-level1" />
+          )}
+          <Field
+            label="PIN code"
+            required
+            value={form.pincode}
+            onChange={set("pincode")}
+            autoComplete="postal-code"
+            inputMode={isIndia ? "numeric" : "text"}
+            maxLength={isIndia ? 6 : 10}
+            pattern={isIndia ? "[1-9][0-9]{5}" : undefined}
+            title={isIndia ? "Enter a 6-digit PIN code" : undefined}
+            placeholder={isIndia ? "6-digit PIN" : undefined}
+          />
           <Field label="Country" required value={form.country} onChange={set("country")} autoComplete="country-name" />
         </div>
         <div>
